@@ -38,10 +38,10 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: 3.15.2
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.7
-        checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+        version: 0.13.9
+        checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
         enable-cache: 'false'
     - name: Install exact development graph
       run: 'uv venv --python 3.15.2 .venv
@@ -91,10 +91,10 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: 3.15.2
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.7
-        checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+        version: 0.13.9
+        checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
         enable-cache: 'false'
     - name: Install exact development graph
       run: 'uv venv --python 3.15.2 .venv
@@ -128,10 +128,10 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: 3.15.2
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.7
-        checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+        version: 0.13.9
+        checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
         enable-cache: 'false'
     - name: Install exact development graph
       run: 'uv venv --python 3.15.2 .venv
@@ -165,10 +165,10 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: 3.15.2
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.7
-        checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+        version: 0.13.9
+        checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
         enable-cache: 'false'
     - name: Install exact development graph
       run: 'uv venv --python 3.15.2 .venv
@@ -200,10 +200,10 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: 3.15.2
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.7
-        checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+        version: 0.13.9
+        checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
         enable-cache: 'false'
     - name: Install exact development graph
       run: 'uv venv --python 3.15.2 .venv
@@ -246,14 +246,14 @@ jobs:
         --status
 
         '
-    - uses: github/codeql-action/init@1fc58d04a4d4374f921bdac573c3811c240f9c26
+    - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
       with:
         languages: python
         tools: ${{ runner.temp }}/codeql-bundle.tar.gz
         build-mode: none
         ram: '2048'
         threads: '1'
-    - uses: github/codeql-action/analyze@1fc58d04a4d4374f921bdac573c3811c240f9c26
+    - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
       with:
         upload: never
         upload-database: 'false'
@@ -277,10 +277,10 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: 3.15.2
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.7
-        checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+        version: 0.13.9
+        checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
         enable-cache: 'false'
     - name: Install exact development graph
       run: 'uv venv --python 3.15.2 .venv
@@ -312,10 +312,10 @@ jobs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: 3.15.2
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
       with:
-        version: 0.13.7
-        checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+        version: 0.13.9
+        checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
         enable-cache: 'false'
     - name: Install exact development graph
       run: 'uv venv --python 3.15.2 .venv
