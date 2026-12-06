@@ -1,5 +1,5 @@
 {
-  "title": "NEURO-EVIDENCE-BENCH",
+  "title": "SC NEUROMORPHIC COMPUTING SYSTEMS Neuro Evidence Bench",
   "upload_type": "software",
   "description": "Local repository validation tooling and architecture for auditable neuromorphic benchmark plans, evidence-backed results and independent reruns. No benchmark runtime, domain qualification or release is declared.",
   "creators": [
