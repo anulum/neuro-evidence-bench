@@ -22,3 +22,4 @@ NEURO-EVIDENCE-BENCH — repository governance and provenance
 - Record architecture-only scope without declaring benchmark execution support.
 - The open Dependabot updates are adopted: the development lock moves coverage to 7.17.3, markdown to 3.11.3, mkdocstrings-python to 2.0.11, ruff to 0.17.6 and uv to 0.13.9; the workflows pin astral-sh/setup-uv at v10.4.0 and github/codeql-action at v4.39.5; CI installs uv 0.13.9, the locked version. The dependency and workflow receipts record what moved, and every pinned digest follows the changed files.
 - Title the archive record "SC NEUROMORPHIC COMPUTING SYSTEMS Neuro Evidence Bench", so it names the group the repository belongs to; only the title changes.
+- The development lock moves filelock from 4.2.7 to 4.3.0, which fixes the 30 security advisories pip-audit reports for 4.2.7 (filelock is a development tool dependency). The dependency receipt records what moved, and every pinned digest follows the changed files.
