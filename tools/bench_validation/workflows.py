@@ -17,7 +17,25 @@ from bench_validation.inputs import read_file, read_json
 from bench_validation.report import Finding, Refusal, Report
 from bench_validation.yaml_input import read_yaml
 
-POLICY_SHA256 = "bcb13d7ed6a171b7898fddd6d35ed1f859fd82e0ac0938f54a0284dff247e484"
+POLICY_SHA256 = "a949fb299c65aac60d247f4b13967a85c166a3ecdf2dd077e6c06e0c69c88875"
+UPLOAD_PAGES = "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9"
+DEPLOY_PAGES = "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346"
+#: The one job that publishes, exactly as reviewed: after the required gate, for a push to main only.
+PAGES_JOB: dict[str, object] = {
+    "name": "pages",
+    "needs": ["required"],
+    "if": "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+    "runs-on": "ubuntu-24.04",
+    "timeout-minutes": "10",
+    "permissions": {"pages": "write", "id-token": "write"},
+    "environment": {
+        "name": "github-pages",
+        "url": "$" + "{{ steps.deployment.outputs.page_url }}",
+    },
+    "steps": [
+        {"name": "Deploy the validated documentation", "id": "deployment", "uses": DEPLOY_PAGES}
+    ],
+}
 
 
 def _mapping(value: object) -> dict[str, object]:
@@ -68,6 +86,19 @@ def _steps(
                     )
                 )
             inputs = _mapping(step.get("with", {}))
+            if producer == "actions/upload-pages-artifact" and (
+                action != UPLOAD_PAGES
+                or inputs != {"path": ".tool-cache/site", "retention-days": "7"}
+            ):
+                findings.append(
+                    Finding(
+                        "action.pages", relative, "Pages upload must carry exactly the built site."
+                    )
+                )
+            if producer == "actions/deploy-pages":
+                findings.append(
+                    Finding("action.pages", relative, "Only the reviewed Pages job may deploy.")
+                )
             if producer == "actions/checkout" and inputs.get("persist-credentials") != "false":
                 findings.append(
                     Finding(
@@ -307,6 +338,16 @@ def validate_workflows(root: Path) -> Report:
                     )
                 for job_name, value in jobs.items():
                     job = _mapping(value)
+                    if name == "ci.yml" and job_name == "pages":
+                        if job != PAGES_JOB:
+                            report.findings.append(
+                                Finding(
+                                    "workflow.pages",
+                                    relative,
+                                    "Only the exact reviewed Pages deployment job may publish.",
+                                )
+                            )
+                        continue
                     if "permissions" in job and job["permissions"] != {"contents": "read"}:
                         report.findings.append(
                             Finding(
