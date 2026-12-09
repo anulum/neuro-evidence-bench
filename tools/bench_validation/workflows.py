@@ -17,7 +17,7 @@ from bench_validation.inputs import read_file, read_json
 from bench_validation.report import Finding, Refusal, Report
 from bench_validation.yaml_input import read_yaml
 
-POLICY_SHA256 = "298ae568aea94d1dceb9302b24459376dfdbe2ae00df79bf82cea25bce90465e"
+POLICY_SHA256 = "bcb13d7ed6a171b7898fddd6d35ed1f859fd82e0ac0938f54a0284dff247e484"
 
 
 def _mapping(value: object) -> dict[str, object]:
