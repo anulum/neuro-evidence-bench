@@ -127,3 +127,10 @@ def test_actual_source_refuses_missing_navigation_template(tmp_path: Path, missi
     report = validate_structure(tmp_path)
     assert report.exit_code == 3
     assert [(item.code, item.path) for item in report.findings] == [("file.unavailable", missing)]
+
+
+def test_missing_maintainers_document_is_refused(tmp_path: Path) -> None:
+    """Refuse a checkout that does not name its maintainers and bus factor."""
+    init_repository(tmp_path)
+    findings = {(item.code, item.path) for item in validate_structure(tmp_path).findings}
+    assert ("file.unavailable", "MAINTAINERS.md") in findings
