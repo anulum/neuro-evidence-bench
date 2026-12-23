@@ -52,7 +52,7 @@ Source provenance checks actual maintained notices, exact JSON sidecars, legal t
 
 The coordinator declares main pushes, pull requests and input-free manual runs. Each route requires the same aggregate checks. Missing manual dispatch or unreviewed dispatch inputs fail the workflow policy gate.
 
-The Python 3.15.3 tooling environment builds PyYAML 6.0.3 from source and uses its Python parser. Its safe-loader round trip and the repository's actual YAML readers are checked separately from package installation. The complete lock retains mypy 1.20.2 with strict checking.
+The Python 3.15.3 tooling environment installs PyYAML 6.0.5 from its published wheel; the repository reads YAML with its Python parser. Its safe-loader round trip and the repository's actual YAML readers are checked separately from package installation. The complete lock retains mypy 2.5.0 with strict checking.
 
 ## Documentation keyboard journeys
 
