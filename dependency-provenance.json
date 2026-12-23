@@ -1,7 +1,7 @@
 {
   "observed_utc": "2026-12-22T21:31:55.301026+00:00",
   "scope": "development tooling only; no domain runtime dependency",
-  "python_version": "3.15.2",
+  "python_version": "3.15.3",
   "lock_sha256": "eded15a7296d2f3a258a460716833f0a7035df6a131412bb53d86c2d15a670c7",
   "artifact_semantics": "Exact primary PyPI artifacts admitted by own full hash lock. Own installed metadata and RECORD are observed installation identities, not assertions that a cache-built wheel is a publisher artifact.",
   "packages": [

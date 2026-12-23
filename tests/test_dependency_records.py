@@ -23,7 +23,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 def test_actual_record_shapes_and_custom_source_bindings() -> None:
     """Read actual observations, retaining the upstream-only licence source."""
     source, records = read_provenance(REPOSITORY)
-    assert source["python_version"] == "3.15.2"
+    assert source["python_version"] == "3.15.3"
     assert {row["name"] for row in records} >= {"ruff", "uv", "mypy", "jsonschema"}
     upstream = [row for row in records if row.get("license_source")]
     assert {row["name"] for row in upstream} == {"packageurl-python"}
