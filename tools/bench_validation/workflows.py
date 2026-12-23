@@ -17,8 +17,8 @@ from bench_validation.inputs import read_file, read_json
 from bench_validation.report import Finding, Refusal, Report
 from bench_validation.yaml_input import read_yaml
 
-POLICY_SHA256 = "92e385df6d5eb3204a9c3b24418f43f5a74b806c482c81546410bc9043b80c83"
-UPLOAD_PAGES = "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9"
+POLICY_SHA256 = "f1343ca127b9b1d1044a518a1144ff8704456e2aeccb46576f349a66c0d4e5a2"
+UPLOAD_PAGES = "actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf"
 DEPLOY_PAGES = "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346"
 #: The one job that publishes, exactly as reviewed: after the required gate, for a push to main only.
 PAGES_JOB: dict[str, object] = {
