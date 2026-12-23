@@ -34,3 +34,4 @@ NEURO-EVIDENCE-BENCH — repository governance and provenance
 - The CodeQL analyses use the command-line tool 2.27.7 instead of 2.27.4, which fixes GHSA-xxjw-29hm-5vc9. They download the Python bundle instead of the complete one.
 - The development interpreter moves from Python 3.15.2 to 3.15.3, the newest release of the 3.15 line.
 - The tests give their child processes 120 seconds, so a busy machine no longer fails them.
+- The dependency check refuses a release file for another platform than the receipt records. The lock keeps the hashes of every platform.
