@@ -7,6 +7,7 @@
 # NEURO-EVIDENCE-BENCH — repository configuration
 
 site_name: NEURO-EVIDENCE-BENCH
+site_url: https://anulum.github.io/neuro-evidence-bench/
 site_description: Local repository validation tooling for benchmark evidence development.
 docs_dir: docs
 site_dir: .tool-cache/site
