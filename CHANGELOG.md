@@ -40,3 +40,4 @@ NEURO-EVIDENCE-BENCH — repository governance and provenance
 - The dependency chain is up to date: the development lock moves jsonpointer to 3.13, types-jsonschema to 4.26.0.20261223, types-markdown to 3.11.4.20261223 and types-pyyaml to 6.0.12.20261223. The dependency receipt records what moved, and every pinned digest follows the changed files.
 - The dependency chain is up to date: the development lock moves python-discovery to 1.9.16. The dependency receipt records what moved, and every pinned digest follows the changed files.
 - The dependency chain is up to date: the development lock moves chardet to 7.8.0. The dependency receipt records what moved, and every pinned digest follows the changed files.
+- The source check accepts a notice whose end year is any year from 2026 to the current one, in UTC.

@@ -9,24 +9,14 @@
 """Verify maintained source notices, exact JSON sidecars and licensed assets."""
 
 import hashlib
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bench_validation.inputs import read_file, read_json
 from bench_validation.report import Finding, Refusal, Report
 from bench_validation.structure import maintained_paths
 
-NOTICE_LINES = (
-    "SPDX-License-" + "Identifier: AGPL-3.0-or-later",
-    "Commercial license available",
-    "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
-    "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-    "ORCID: 0009-0009-3560-0851",
-    "Contact: www.anulum.li | protoscience@anulum.li",
-)
-COPYRIGHT_LINES = (
-    "SPDX-FileCopyrightText: 1996-2026 Miroslav Šotek <protoscience@anulum.li> (concepts)",
-    "SPDX-FileCopyrightText: 2020-2026 Miroslav Šotek <protoscience@anulum.li> (code)",
-)
+FIRST_END_YEAR = 2026
 ASSET_SHA256 = {
     "docs/assets/anulum_logo_company.jpg": "9da6307f95e6873a8cfd832711198585f3c941643ba34e294ecdee75c969ac98",
     "docs/assets/anulum_logo.png": "fe4b3b24226e87045d4aac09284f30ee8a83bd95f9af0509272a063e284067d3",
@@ -66,7 +56,28 @@ ASSET_SHA256 = {
 LICENCE_SHA256 = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-def validate_notice(text: str, *, markdown: bool = False, sidecar: bool = False) -> bool:
+def _notice_lines(year: int) -> tuple[str, ...]:
+    return (
+        "SPDX-License-" + "Identifier: AGPL-3.0-or-later",
+        "Commercial license available",
+        f"© Concepts 1996–{year} Miroslav Šotek. All rights reserved.",
+        f"© Code 2020–{year} Miroslav Šotek. All rights reserved.",
+        "ORCID: 0009-0009-3560-0851",
+        "Contact: www.anulum.li | protoscience@anulum.li",
+    )
+
+
+def _copyright_lines(year: int) -> tuple[str, ...]:
+    owner = "Miroslav Šotek <protoscience@anulum.li>"
+    return (
+        f"SPDX-FileCopyrightText: 1996-{year} {owner} (concepts)",
+        f"SPDX-FileCopyrightText: 2020-{year} {owner} (code)",
+    )
+
+
+def validate_notice(
+    text: str, *, markdown: bool = False, sidecar: bool = False, now: datetime | None = None
+) -> bool:
     """Check the exact native notice shape and project ownership line.
 
     Parameters
@@ -77,6 +88,9 @@ def validate_notice(text: str, *, markdown: bool = False, sidecar: bool = False)
         Require an invisible HTML comment around the seven records.
     sidecar : bool
         Require unprefixed records and exact additional copyright records.
+    now : datetime.datetime or None, optional
+        Aware instant whose UTC year is the last accepted end year, or None for the current time.
+        The end year is any year from 2026 to that one, the same in every line of the notice.
 
     Returns
     -------
@@ -89,28 +103,35 @@ def validate_notice(text: str, *, markdown: bool = False, sidecar: bool = False)
             return False
         records = lines[1:8]
     elif sidecar:
-        if len(lines) != 9 or tuple(lines[7:]) != COPYRIGHT_LINES:
+        if len(lines) != 9:
             return False
         records = lines[:7]
     else:
         if any(not line.startswith("# ") for line in lines[:7]):
             return False
         records = [line.removeprefix("# ") for line in lines[:7]]
+    last = (datetime.now(UTC) if now is None else now.astimezone(UTC)).year
     return (
         len(records) == 7
-        and tuple(records[:6]) == NOTICE_LINES
         and records[6].startswith("NEURO-EVIDENCE-BENCH — ")
         and len(records[6]) > len("NEURO-EVIDENCE-BENCH — ")
+        and any(
+            tuple(records[:6]) == _notice_lines(year)
+            and (not sidecar or tuple(lines[7:]) == _copyright_lines(year))
+            for year in range(FIRST_END_YEAR, last + 1)
+        )
     )
 
 
-def validate_provenance(root: Path) -> Report:
+def validate_provenance(root: Path, *, now: datetime | None = None) -> Report:
     """Validate every actual maintained file's ownership or exact licensed bytes.
 
     Parameters
     ----------
     root : Path
         Standalone repository with a real Git-maintained source inventory.
+    now : datetime.datetime or None, optional
+        Aware instant whose UTC year is the last accepted end year, or None for the current time.
 
     Returns
     -------
@@ -118,6 +139,7 @@ def validate_provenance(root: Path) -> Report:
         Located provenance findings; absence and unreadability never pass.
     """
     report = Report("source_provenance", [])
+    now = datetime.now(UTC) if now is None else now
     try:
         paths = maintained_paths(root)
     except Refusal as exc:
@@ -151,7 +173,8 @@ def validate_provenance(root: Path) -> Report:
             if relative.endswith(".json"):
                 read_json(root, relative)
                 sidecar = relative + ".license"
-                if not validate_notice(read_file(root, sidecar).decode("utf-8"), sidecar=True):
+                notice = read_file(root, sidecar).decode("utf-8")
+                if not validate_notice(notice, sidecar=True, now=now):
                     report.findings.append(
                         Finding(
                             "json.sidecar",
@@ -165,6 +188,7 @@ def validate_provenance(root: Path) -> Report:
                 text,
                 markdown=relative.endswith((".md", ".html")),
                 sidecar=relative.endswith(".license"),
+                now=now,
             ):
                 report.findings.append(
                     Finding(

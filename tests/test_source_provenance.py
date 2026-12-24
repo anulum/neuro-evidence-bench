@@ -9,8 +9,10 @@
 """Exercise native notices, exact sidecars and preservation of licensed bytes."""
 
 import json
+import re
 import subprocess
 import sys
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,9 @@ from bench_validation.provenance import validate_notice, validate_provenance
 from tests.native_process import CHILD_SECONDS
 
 REPOSITORY = Path(__file__).resolve().parents[1]
+LAST_OF_2026 = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
+FIRST_OF_2027 = datetime(2027, 1, 1, tzinfo=UTC)
+NOTICES = ("README.md", "tools/bench_validation/report.py", "repository-domain.json.license")
 
 
 @pytest.fixture
@@ -143,9 +148,7 @@ def test_json_owner_records_match_canonical_commit_policy(
     if mutation == "missing_contact":
         sidecar = sidecar.replace(" <protoscience@anulum.li>", "")
     elif mutation == "noncanonical_dates":
-        sidecar = sidecar.replace(
-            "SPDX-FileCopyrightText: 1996-2026", "SPDX-FileCopyrightText: 1996–2026"
-        )
+        sidecar = re.sub(r"(?m)^(SPDX-FileCopyrightText: 1996)-", r"\1–", sidecar)
     else:
         sidecar += (
             "SPDX-FileCopyrightText: 2020-2026 Miroslav Šotek <protoscience@anulum.li> (code)\n"
@@ -192,3 +195,69 @@ def test_actual_html_template_notice_through_cli(
     if mutation is not None:
         assert report["reasons"][0]["code"] == "source.notice"
         assert report["reasons"][0]["path"] == "toc.html"
+
+
+def _with_end_years(name: str, concepts: int, code: int) -> str:
+    """Return an actual file whose notice and copyright records carry the named end years."""
+    text = (REPOSITORY / name).read_text()
+    for start, year in (("1996", concepts), ("2020", code)):
+        text, count = re.subn(rf"\b{start}([–-])20\d\d\b", rf"{start}\g<1>{year}", text)
+        assert count
+    return text
+
+
+@pytest.mark.parametrize("name", NOTICES)
+@pytest.mark.parametrize(
+    ("now", "year", "accepted"),
+    [
+        (LAST_OF_2026, 2026, True),
+        (LAST_OF_2026, 2027, False),
+        (FIRST_OF_2027, 2025, False),
+        (FIRST_OF_2027, 2026, True),
+        (FIRST_OF_2027, 2027, True),
+        (FIRST_OF_2027, 2028, False),
+    ],
+)
+def test_end_year_runs_from_2026_to_the_current_utc_year(
+    name: str, now: datetime, year: int, accepted: bool
+) -> None:
+    """Accept an unchanged 2026 notice and one of the running year on both sides of a new year."""
+    text = _with_end_years(name, year, year)
+    markdown, sidecar = name.endswith(".md"), name.endswith(".license")
+    assert validate_notice(text, markdown=markdown, sidecar=sidecar, now=now) is accepted
+
+
+@pytest.mark.parametrize("name", NOTICES)
+def test_both_parts_of_a_notice_carry_the_same_end_year(name: str) -> None:
+    """Refuse a notice of which only one line was brought to the new year."""
+    text = _with_end_years(name, 2027, 2026)
+    markdown, sidecar = name.endswith(".md"), name.endswith(".license")
+    assert not validate_notice(text, markdown=markdown, sidecar=sidecar, now=FIRST_OF_2027)
+
+
+def test_copyright_records_carry_the_end_year_of_their_notice() -> None:
+    """Refuse a sidecar whose records stayed behind the notice above them."""
+    name = "repository-domain.json.license"
+    notice = _with_end_years(name, 2027, 2027).splitlines()[:7]
+    records = _with_end_years(name, 2026, 2026).splitlines()[7:]
+    text = "\n".join([*notice, *records])
+    assert not validate_notice(text, sidecar=True, now=FIRST_OF_2027)
+
+
+def test_end_year_is_counted_in_utc(source_repository: Path) -> None:
+    """Refuse the new year while it has begun in one zone only."""
+    (source_repository / "README.md").write_text(_with_end_years("README.md", 2027, 2027))
+    early = datetime(2027, 1, 1, 0, 30, tzinfo=timezone(timedelta(hours=1)))
+    assert validate_provenance(source_repository, now=early).exit_code == 2
+    assert validate_provenance(source_repository, now=early + timedelta(hours=1)).exit_code == 0
+
+
+def test_the_clock_is_read_when_no_time_is_given(source_repository: Path) -> None:
+    """Accept the running year without a given time and refuse the year after it."""
+    year = datetime.now(UTC).year
+    page = source_repository / "README.md"
+    page.write_text(_with_end_years("README.md", year, year))
+    assert validate_provenance(source_repository).exit_code == 0
+    assert validate_notice(page.read_text(), markdown=True)
+    page.write_text(_with_end_years("README.md", year + 1, year + 1))
+    assert validate_provenance(source_repository).exit_code == 2
