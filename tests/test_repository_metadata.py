@@ -84,6 +84,7 @@ def test_actual_repository_is_deterministic(repository: Path) -> None:
             "planned_owned_schema_ids",
             ["neuro_evidence_bench.result.v1", "neuro_evidence_bench.plan.v1"],
         ),
+        ("validation_profile", {"id": "another-profile"}),
         ("unknown", "CONFIDENTIAL_PAYLOAD"),
     ],
 )
@@ -97,6 +98,14 @@ def test_closed_identity_and_unearned_claims(repository: Path, field: str, value
     assert result.returncode == 2
     assert json.loads(result.stdout)["reasons"][0]["code"] == "metadata.shape"
     assert "CONFIDENTIAL_PAYLOAD" not in result.stdout + result.stderr
+
+
+def test_descriptor_and_schema_name_no_unpublished_document() -> None:
+    """Refuse a return of the field that named a document no reader can obtain."""
+    schema = json.loads((ROOT / "schemas/repository-domain.schema.json").read_bytes())
+    assert "validation_profile" not in json.loads((ROOT / "repository-domain.json").read_bytes())
+    assert "validation_profile" not in schema["properties"]
+    assert "validation_profile" not in schema["required"]
 
 
 def test_schema_cannot_choose_weaker_policy(repository: Path) -> None:

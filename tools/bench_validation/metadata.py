@@ -17,7 +17,7 @@ from bench_validation.inputs import read_file, read_json
 from bench_validation.report import Finding, Refusal, Report
 
 # Reviewed independently of the descriptor. Policy updates require code review.
-SCHEMA_SHA256 = "8647ea9196f9726e43f4cf182c497b72ad3acd38da843a6675f66ad5ea80ae07"
+SCHEMA_SHA256 = "df3d3dc44014ad8eacad29826fcb64028bcbef794a503dbd82d1663eb5fb005e"
 SCHEMA_PATH = "schemas/repository-domain.schema.json"
 METADATA_PATH = "repository-domain.json"
 
