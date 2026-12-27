@@ -16,7 +16,7 @@ from typing import cast
 from bench_validation.inputs import read_file, read_json
 from bench_validation.report import Finding, Refusal
 
-MAKEFILE_SHA256 = "56faf6a82c50b8e0b80c81646fc88eba361008ff03004698b6e612ad7a50b304"
+MAKEFILE_SHA256 = "ac3482c69a1a1de410afee7652414f4bc2cd87780a895a34ebe306b96d468047"
 PROVENANCE_SHA256 = "b7a437ff76f2b158e47bf60c8db29108af2f9e236d283beb9a5d2b4242a4dc94"
 
 
