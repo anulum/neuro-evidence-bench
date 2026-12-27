@@ -46,3 +46,4 @@ NEURO-EVIDENCE-BENCH — repository governance and provenance
 - A check whose tool is stopped at its time limit closes the pipes of that tool.
 - Downloads of the native tools and of the CodeQL bundle are repeated when a server does not answer or is unavailable for a moment.
 - The licence badge of the README leads to the SPDX page of the licence.
+- The check of the dependency receipt refuses a digest that ends with a line feed. Its patterns allow none, but the check read the end of a pattern as the end of the last line.
