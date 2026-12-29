@@ -48,3 +48,4 @@ NEURO-EVIDENCE-BENCH — repository governance and provenance
 - The licence badge of the README leads to the SPDX page of the licence.
 - The check of the dependency receipt refuses a digest that ends with a line feed. Its patterns allow none, but the check read the end of a pattern as the end of the last line.
 - The dependency chain is up to date: the development lock moves coverage to 7.18.1 and webcolors to 26.12.1. The dependency receipt records what moved, and every pinned digest follows the changed files.
+- The dependency chain is up to date: the development lock moves pymdown-extensions to 14.1. The dependency receipt records what moved, and every pinned digest follows the changed files.
